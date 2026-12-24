@@ -1,0 +1,10 @@
+persistence:
+  defaultClass: true
+  defaultClassReplicaCount: 3
+defaultSettings:
+  defaultReplicaCount: 3
+  defaultDataPath: /var/lib/longhorn
+  storageMinimalAvailablePercentage: 25
+  storageOverProvisioningPercentage: 100
+csi:
+  kubeletRootDir: /var/lib/kubelet
