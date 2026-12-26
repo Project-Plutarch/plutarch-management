@@ -1,0 +1,36 @@
+replicaCount: 1
+
+config:
+  inCluster: true
+  unsafeUseServiceAccountToken: true
+  enableHelm: false
+  enableServiceProxy: false
+  tlsCertPath: /etc/headlamp/tls/tls.crt
+  tlsKeyPath: /etc/headlamp/tls/tls.key
+
+clusterRoleBinding:
+  create: false
+
+podSecurityContext:
+  fsGroup: 101
+
+volumes:
+  - name: tls
+    secret:
+      secretName: headlamp-tls
+      defaultMode: 0440
+
+volumeMounts:
+  - name: tls
+    mountPath: /etc/headlamp/tls
+    readOnly: true
+
+probes:
+  scheme: HTTPS
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    memory: 256Mi

@@ -11,3 +11,6 @@ defaultSettings:
   storageOverProvisioningPercentage: 100
 csi:
   kubeletRootDir: /var/lib/kubelet
+networkPolicies:
+  enabled: false
+  restrictInternalTraffic: false

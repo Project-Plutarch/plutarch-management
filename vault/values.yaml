@@ -1,0 +1,93 @@
+global:
+  tlsDisable: false
+injector:
+  enabled: false
+ui:
+  enabled: true
+  serviceType: ClusterIP
+  activeVaultPodOnly: true
+  publishNotReadyAddresses: false
+server:
+  image:
+    repository: hashicorp/vault
+    tag: "2.2.2"
+  statefulSet:
+    securityContext:
+      pod:
+        runAsNonRoot: true
+        runAsUser: 100
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      container:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+  standalone:
+    enabled: false
+  service:
+    type: ClusterIP
+  authDelegator:
+    enabled: false
+  serviceAccount:
+    serviceDiscovery:
+      enabled: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+  dataStorage:
+    enabled: true
+    storageClass: longhorn-ssd
+    size: 5Gi
+  auditStorage:
+    enabled: true
+    storageClass: longhorn-ssd
+    size: 5Gi
+  extraEnvironmentVars:
+    VAULT_CACERT: /vault/tls/ca.crt
+  volumes:
+    - name: vault-tls
+      secret:
+        secretName: vault-tls
+        defaultMode: 288
+  volumeMounts:
+    - name: vault-tls
+      mountPath: /vault/tls
+      readOnly: true
+  ha:
+    enabled: true
+    replicas: 3
+    apiAddr: https://$(VAULT_K8S_POD_NAME).vault-internal.vault.svc:8200
+    raft:
+      enabled: true
+      setNodeId: true
+      config: |
+        ui = true
+        disable_mlock = true
+        listener "tcp" {
+          address = "[::]:8200"
+          cluster_address = "[::]:8201"
+          tls_cert_file = "/vault/tls/tls.crt"
+          tls_key_file = "/vault/tls/tls.key"
+          tls_min_version = "tls12"
+        }
+        storage "raft" {
+          path = "/vault/data"
+          retry_join {
+            leader_api_addr = "https://vault-0.vault-internal.vault.svc:8200"
+            leader_ca_cert_file = "/vault/tls/ca.crt"
+          }
+          retry_join {
+            leader_api_addr = "https://vault-1.vault-internal.vault.svc:8200"
+            leader_ca_cert_file = "/vault/tls/ca.crt"
+          }
+          retry_join {
+            leader_api_addr = "https://vault-2.vault-internal.vault.svc:8200"
+            leader_ca_cert_file = "/vault/tls/ca.crt"
+          }
+        }
+        service_registration "kubernetes" {}
