@@ -1,0 +1,70 @@
+# kube-prometheus-stack 96.11.1. Alerts stay in Alertmanager and Grafana; no notification receiver.
+# Talos: Cilium replaces kube-proxy. Control-plane metrics need the Talos settings described in README.md.
+kubeProxy: { enabled: false }
+kubeEtcd:
+  # Talos runs etcd outside Kubernetes: set kubeEtcd.endpoints to the node addresses in private values.
+  service: { port: 2381, targetPort: 2381 }
+kubeControllerManager:
+  service: { selector: { k8s-app: kube-controller-manager } }
+kubeScheduler:
+  service: { selector: { k8s-app: kube-scheduler } }
+
+prometheus:
+  prometheusSpec:
+    retention: 15d
+    retentionSize: 27GB
+    scrapeInterval: 30s
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 300m, memory: 1536Mi }
+      limits: { memory: 3Gi }
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: longhorn-ssd-2r
+          accessModes: [ReadWriteOnce]
+          resources: { requests: { storage: 30Gi } }
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests: { cpu: 20m, memory: 64Mi }
+      limits: { memory: 256Mi }
+    storage:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: longhorn-ssd
+          accessModes: [ReadWriteOnce]
+          resources: { requests: { storage: 1Gi } }
+
+grafana:
+  deploymentStrategy: { type: Recreate }
+  persistence:
+    enabled: true
+    storageClassName: longhorn-ssd
+    size: 5Gi
+  resources:
+    requests: { cpu: 50m, memory: 256Mi }
+    limits: { memory: 768Mi }
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      uid: loki
+      access: proxy
+      url: http://loki.monitoring.svc:3100
+
+prometheusOperator:
+  resources:
+    requests: { cpu: 20m, memory: 96Mi }
+    limits: { memory: 256Mi }
+kube-state-metrics:
+  resources:
+    requests: { cpu: 20m, memory: 96Mi }
+    limits: { memory: 256Mi }
+prometheus-node-exporter:
+  resources:
+    requests: { cpu: 20m, memory: 32Mi }
+    limits: { memory: 128Mi }

@@ -1,0 +1,53 @@
+# Application metrics, defined here so the applications themselves are not changed.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: { name: longhorn, namespace: monitoring }
+spec:
+  namespaceSelector: { matchNames: [longhorn-system] }
+  selector: { matchLabels: { app: longhorn-manager } }
+  endpoints: [{ port: manager }]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata: { name: cert-manager, namespace: monitoring }
+spec:
+  namespaceSelector: { matchNames: [cert-manager] }
+  selector: { matchLabels: { app.kubernetes.io/name: cert-manager } }
+  podMetricsEndpoints: [{ port: http-metrics }]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata: { name: cloudnative-pg, namespace: monitoring }
+spec:
+  namespaceSelector: { any: true }
+  selector: { matchExpressions: [{ key: cnpg.io/cluster, operator: Exists }] }
+  podMetricsEndpoints: [{ port: metrics }]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata: { name: authentik, namespace: monitoring }
+spec:
+  namespaceSelector: { matchNames: [authentik] }
+  selector: { matchLabels: { app.kubernetes.io/name: authentik } }
+  podMetricsEndpoints: [{ port: metrics }]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata: { name: argocd, namespace: monitoring }
+spec:
+  namespaceSelector: { matchNames: [argocd] }
+  selector: { matchLabels: { app.kubernetes.io/part-of: argocd } }
+  podMetricsEndpoints: [{ port: metrics }]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata: { name: https-endpoints, namespace: monitoring }
+spec:
+  module: https
+  prober: { url: blackbox-exporter.monitoring.svc:9115 }
+  targets:
+    staticConfig:
+      static:
+        - https://vault-active.vault.svc:8200/v1/sys/health
+        - https://authentik-server.authentik.svc:443/-/health/ready/
+        - https://argocd-server.argocd.svc:443/healthz

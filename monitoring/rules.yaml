@@ -1,0 +1,32 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: { name: platform, namespace: monitoring }
+spec:
+  groups:
+    - name: platform
+      rules:
+        - alert: CertificateExpiringSoon
+          expr: (certmanager_certificate_expiration_timestamp_seconds - time()) < 21 * 86400
+          for: 1h
+          labels: { severity: warning }
+          annotations: { summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires within 21 days" }
+        - alert: EndpointCertificateExpiringSoon
+          expr: (probe_ssl_earliest_cert_expiry - time()) < 30 * 86400
+          for: 1h
+          labels: { severity: warning }
+          annotations: { summary: "The certificate served by {{ $labels.instance }} expires within 30 days" }
+        - alert: EndpointDown
+          expr: probe_success == 0
+          for: 5m
+          labels: { severity: critical }
+          annotations: { summary: "{{ $labels.instance }} is not answering (a sealed Vault also shows here)" }
+        - alert: LonghornVolumeNotHealthy
+          expr: longhorn_volume_robustness == 2 or longhorn_volume_robustness == 3
+          for: 10m
+          labels: { severity: critical }
+          annotations: { summary: "Volume {{ $labels.pvc_namespace }}/{{ $labels.pvc }} is degraded or faulted" }
+        - alert: PostgresInstanceDown
+          expr: cnpg_collector_up == 0
+          for: 5m
+          labels: { severity: critical }
+          annotations: { summary: "PostgreSQL instance {{ $labels.pod }} is down" }

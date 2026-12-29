@@ -1,0 +1,12 @@
+# Checks that in-cluster HTTPS endpoints answer and reports certificate expiry.
+config:
+  modules:
+    https:
+      prober: http
+      timeout: 10s
+      http:
+        preferred_ip_protocol: ip4
+        tls_config: { insecure_skip_verify: true }
+resources:
+  requests: { cpu: 10m, memory: 32Mi }
+  limits: { memory: 128Mi }
