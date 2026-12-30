@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: headlamp
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://kubernetes-sigs.github.io/headlamp/
+      chart: headlamp
+      targetRevision: 0.47.0
+      helm:
+        releaseName: headlamp
+        valueFiles:
+          - $values/headlamp/values.yaml
+        valuesObject:
+          config:
+            unsafeUseServiceAccountToken: false
+            oidc:
+              secret: { create: false }
+              externalSecret: { enabled: true, name: headlamp-oidc, hasScopes: true }
+          env:
+            - name: HEADLAMP_CONFIG_OIDC_CA_FILE
+              value: /etc/headlamp/ca/ca.crt
+          volumes:
+            - name: tls
+              secret: { secretName: headlamp-tls, defaultMode: 288 }
+            - name: ca
+              configMap: { name: plutarch-root-ca }
+          volumeMounts:
+            - { name: tls, mountPath: /etc/headlamp/tls, readOnly: true }
+            - { name: ca, mountPath: /etc/headlamp/ca, readOnly: true }
+    - repoURL: https://github.com/Project-Plutarch/plutarch-management.git
+      targetRevision: 19fad449a730311bb06537ce6f0e7b466bd35abd
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: headlamp

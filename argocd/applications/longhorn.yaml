@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: longhorn
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://charts.longhorn.io
+      chart: longhorn
+      targetRevision: 1.13.1
+      helm:
+        releaseName: longhorn
+        valuesObject:
+          preUpgradeChecker:
+            jobEnabled: false
+        valueFiles:
+          - $values/longhorn/values.yaml
+    - repoURL: https://github.com/Project-Plutarch/plutarch-management.git
+      targetRevision: 19fad449a730311bb06537ce6f0e7b466bd35abd
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: longhorn-system

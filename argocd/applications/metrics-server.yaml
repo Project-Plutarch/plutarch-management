@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: metrics-server
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://kubernetes-sigs.github.io/metrics-server/
+      chart: metrics-server
+      targetRevision: 3.14.0
+      helm:
+        releaseName: metrics-server
+        valueFiles:
+          - $values/metrics-server/values.yaml
+    - repoURL: https://github.com/Project-Plutarch/plutarch-management.git
+      targetRevision: 19fad449a730311bb06537ce6f0e7b466bd35abd
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
