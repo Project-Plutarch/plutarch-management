@@ -1,0 +1,9 @@
+# authentik
+
+authentik provides a private identity service. The deployment uses chart 2026.11.1, a CloudNativePG PostgreSQL cluster, shared Longhorn storage for application data, Vault Secrets Operator for credentials, and cert-manager for the HTTPS certificate. PostgreSQL connections verify the database CA and hostname. The server and worker run as non-root, and the default service account does not automatically mount a Kubernetes API token. The database definition is in `postgres.yaml`; the operator configuration and its Argo CD Application are in `cloudnative-pg/`.
+
+The chart is managed by a manual-sync Argo CD Application. The namespace, database cluster, shared volume, certificate blueprint, Vault integration and network resources are separate prerequisites and are not managed by that Application. Environment-specific configuration and procedures are in the private configuration repository. Do not use Helm to upgrade chart resources while Argo CD manages them; keep the Application's embedded values aligned with these values and the private override.
+
+The initial local administrator is bootstrapped from Vault. The bootstrap password is removed from the running worker after initialization. Vault holds static credentials; VSO synchronizes them but does not rotate the corresponding application accounts. Plan and test rotation before changing any credential. Single sign-on for other services is set up with Authentik blueprints, which are kept in the private configuration repository.
+
+The web certificate blueprint links the default brand to the certificate imported from the worker's certificate directory. Verify certificate discovery and serving after a renewal; this deployment has not yet passed an end-to-end renewal test. One server and one worker are configured, and database replication is asynchronous. A healthy replicated database is not a substitute for tested independent backups and recovery.

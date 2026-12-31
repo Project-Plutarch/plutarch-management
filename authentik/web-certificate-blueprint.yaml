@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-web-certificate-blueprint
+  namespace: authentik
+data:
+  web-certificate.yaml: |
+    version: 1
+    metadata:
+      name: managed-web-certificate
+    entries:
+      - model: authentik_brands.brand
+        identifiers:
+          domain: authentik-default
+        attrs:
+          web_certificate: !Find [authentik_crypto.certificatekeypair, [name, authentik-server-tls]]

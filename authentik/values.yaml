@@ -1,0 +1,85 @@
+global:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  env:
+    - name: AUTHENTIK_SECRET_KEY
+      valueFrom:
+        secretKeyRef:
+          name: authentik-runtime
+          key: AUTHENTIK_SECRET_KEY
+    - name: AUTHENTIK_POSTGRESQL__PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: authentik-db-credentials
+          key: password
+    - name: AUTHENTIK_POSTGRESQL__SSLMODE
+      value: verify-full
+    - name: AUTHENTIK_POSTGRESQL__SSLROOTCERT
+      value: /postgres-ca/ca.crt
+  volumes:
+    - name: postgres-ca
+      secret:
+        secretName: authentik-db-ca
+    - name: authentik-data
+      persistentVolumeClaim:
+        claimName: authentik-data
+  volumeMounts:
+    - name: postgres-ca
+      mountPath: /postgres-ca
+      readOnly: true
+    - name: authentik-data
+      mountPath: /data
+authentik:
+  postgresql:
+    host: authentik-db-rw.authentik.svc
+    name: authentik
+    user: authentik
+postgresql:
+  enabled: false
+serviceAccount:
+  create: false
+server:
+  replicas: 1
+  automountServiceAccountToken: false
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+worker:
+  replicas: 1
+  automountServiceAccountToken: false
+  volumes:
+    - name: web-tls
+      secret:
+        secretName: authentik-server-tls
+    - name: web-certificate-blueprint
+      configMap:
+        name: authentik-web-certificate-blueprint
+  volumeMounts:
+    - name: web-tls
+      mountPath: /certs/authentik-server-tls
+      readOnly: true
+    - name: web-certificate-blueprint
+      mountPath: /blueprints/custom
+      readOnly: true
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 1Gi

@@ -10,14 +10,10 @@ service starts.
 
 Talos nodes request signed kubelet serving certificates using the bootstrap
 machine configuration patch. Certificates are checked against each node identity
-and address before approval. The initial certificates were issued manually;
-future kubelet certificate signing requests must also be checked and approved,
-including renewals before the certificates expire. The optional pinned upstream
-approver manifest is in `../kubelet-serving-cert-approver/` for review and is
-not installed. Metrics Server
+and address before approval. The initial certificates were issued manually. The pinned approver in
+`../kubelet-serving-cert-approver/` is installed and approves these requests. Metrics Server
 uses normal TLS verification; it does not use --kubelet-insecure-tls.
 
-The initial kubelet certificates expire in December 2027. Before then inspect
-pending requests with `kubectl get csr` and validate each request's signer,
-requester, subject and DNS/IP SANs against its node before approval.
+The initial kubelet certificates expire in December 2027. Before then, confirm with
+`kubectl get csr` that renewals are being approved.
 See https://docs.siderolabs.com/kubernetes-guides/monitoring-and-observability/deploy-metrics-server.

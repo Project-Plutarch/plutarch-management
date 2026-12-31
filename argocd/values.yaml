@@ -1,0 +1,31 @@
+# The environment overlay supplies OIDC and group-based access.
+# Use a single instance initially; configure high availability deliberately.
+dex:
+  enabled: false
+notifications:
+  enabled: false
+controller:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+server:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+repoServer:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+redis:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+applicationSet:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
