@@ -2,7 +2,7 @@
 
 `private-dns.yaml` provides the reusable deployment for the private DNS service.
 The private zone and Service configuration are in the sibling configuration
-repository at `platform/coredns/dns-zone-and-service.yaml`. Keep that file private.
+repository at `platform/management/coredns/dns-zone-and-service.yaml`. Keep that file private.
 
 Cilium provides the address pool and L2 announcements. Follow
 `../cilium/README.md` before deploying DNS. Test private and forwarded queries

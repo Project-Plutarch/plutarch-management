@@ -19,6 +19,6 @@ TLS at the gateway.
 
 The pinned standard CRDs are in gateway-api-standard-v1.3.0.yaml; the
 additional passthrough CRD is gateway-api-tlsroute-v1.3.0.yaml. Private Gateway
-and GatewayClass settings live in plutarch-config/platform/cilium/gateway/.
+and GatewayClass settings live in plutarch-config/platform/management/cilium/gateway/.
 The Vault and Headlamp route files live under their own private application
 directories. Apply the route's ReferenceGrant and TLSRoute together.

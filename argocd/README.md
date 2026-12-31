@@ -6,7 +6,7 @@ from `https://argoproj.github.io/argo-helm` in the `argocd` namespace.
 
 `namespace.yaml` and `values.yaml` contain reusable configuration. Local domain,
 Vault certificate issuer, gateway route and repository registration live in the
-ignored sibling `plutarch-config/platform/argocd/` directory. The server uses
+ignored sibling `plutarch-config/platform/management/argocd/` directory. The server uses
 its own cert-manager-managed TLS Secret through Cilium TLS passthrough.
 
 ## Install or update
@@ -16,7 +16,7 @@ issuer and certificate as described in the local Argo CD README. Wait until the
 certificate is ready, then install or update the pinned chart:
 
     kubectl apply -f namespace.yaml
-    helm upgrade --install argocd argo-cd --repo https://argoproj.github.io/argo-helm --version 10.20.14 --namespace argocd -f values.yaml -f ../../plutarch-config/platform/argocd/values.yaml --wait
+    helm upgrade --install argocd argo-cd --repo https://argoproj.github.io/argo-helm --version 10.20.14 --namespace argocd -f values.yaml -f ../../plutarch-config/platform/management/argocd/values.yaml --wait
 
 The chart manages its CRDs; retain the version and check upstream upgrade notes
 before changing it. Dex and notifications are disabled for now. The built-in

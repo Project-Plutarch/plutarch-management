@@ -2,7 +2,7 @@
 
 `l2-announcement.yaml` configures the permissions and L2 announcement policy
 for selected private Services. The matching environment-specific address pool is
-`plutarch-config/platform/cilium/load-balancer-address-pool.yaml`.
+`plutarch-config/platform/management/cilium/load-balancer-address-pool.yaml`.
 
 Cilium installation and agent configuration are in `plutarch-bootstrap/cilium`.
 For existing clusters, activate changes with a controlled rollout and verify the
